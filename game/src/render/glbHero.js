@@ -58,7 +58,7 @@ export function buildGlbHero(hi){
  const B=findBones(body),rest=new Map();body.traverse(o=>{if(o.isBone)rest.set(o,o.quaternion.clone())});
  const ms=[];const reg={add:m=>{ms.push(m);m.transparent=true;mats.push(m);return m}};
  const hA=new THREE.Group(),hB=new THREE.Group();inner.add(hA);inner.add(hB);
- const wpn=buildWeapon(Hh.wk,hA,reg);if(Hh.wk==='axe')buildWeapon('axe',hB,reg,1);
+ const wpn=Hh.wk==='fist'?{tip:Object.assign(new THREE.Object3D(),{}),g:null}:buildWeapon(Hh.wk,hA,reg);if(!wpn.g)hA.add(wpn.tip);if(Hh.wk==='axe')buildWeapon('axe',hB,reg,1);
  root.scale.setScalar(Hh.sc);
  return {kind:'glb',root,pivot,inner,body,B,rest,hA,hB,tip:wpn.tip,mats,cur:{},hero:hi,ver:glb.version};
 }

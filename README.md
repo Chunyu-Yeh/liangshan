@@ -17,6 +17,10 @@
 - 可換成真正的 3D 模型：見 [MODELS.md](MODELS.md)
 - 連線對戰：按「複製邀請連結」傳給朋友，最多 4 人上場；也可以打電腦練習
 
+## 素材來源
+
+- 武松 3D 模型：使用 [Meshy](https://www.meshy.ai) 製作，授權 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
 ## 開發
 
 原始碼在 `game/`，用 Vite 打包：
