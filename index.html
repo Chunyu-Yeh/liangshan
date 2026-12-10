@@ -507,6 +507,8 @@ function drawGuy(g,e,tag){
   if(e.bf.shd){g.strokeStyle=`rgba(159,211,255,${.5+.2*Math.sin(frame*.2)})`;g.lineWidth=3;g.beginPath();g.arc(e.x,e.y-48,56,0,7);g.stroke();g.fillStyle='rgba(159,211,255,.1)';g.fill()}
  }
  g.translate(e.x,e.y);g.scale(e.f,1);
+ /* 大招光暈畫在身體後面，不會蓋住動作 */
+ if(e.at==='S'){g.save();g.shadowColor=col;g.shadowBlur=30;g.globalAlpha=.3+.15*Math.sin(frame*.4);g.fillStyle='#fff';g.beginPath();g.ellipse(0,-46,46,66,0,0,7);g.fill();g.globalAlpha=.6;g.strokeStyle=col;g.lineWidth=4;g.stroke();g.restore()}
  const run=e.ground&&Math.abs(e.vx)>.6?Math.sin(frame*.4)*7:0,air=!e.ground;
  g.fillStyle='#2b2733';rr(g,-13+run*.6,air?-28:-26,10,air?22:24,3);
  if(p.kick){g.save();g.translate(6,-28);g.rotate(-1.45*p.kick);rr(g,-5,0,10,30,3);g.fillStyle='#17151c';rr(g,-6,26,13,8,2);g.restore()}else rr(g,3-run*.6,-26,10,24,3);
@@ -523,7 +525,6 @@ function drawGuy(g,e,tag){
  if(Hh.beard===1){g.beginPath();g.moveTo(-8,-70);g.quadraticCurveTo(4,-52,14,-68);g.lineTo(12,-66);g.quadraticCurveTo(4,-60,-4,-68);g.fill()}
  else if(Hh.beard===2){g.fillRect(3,-68,10,2);g.beginPath();g.moveTo(5,-64);g.lineTo(9,-56);g.lineTo(12,-64);g.fill()}
  if(e.stun>0){g.font='900 12px sans-serif';g.fillText('x',3,-71)}else{g.beginPath();g.arc(7,-75,2.4,0,7);g.fill()}
- if(e.at==='S'){g.save();g.globalAlpha=.35+.2*Math.sin(frame*.4);g.fillStyle=col;g.beginPath();g.ellipse(0,-46,40,62,0,0,7);g.fill();g.restore()}
  if(p.spin){g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=6;g.beginPath();g.arc(0,-50,k==='staff'?100:66,0,7);g.stroke()}
  if(p.arc){g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=6;g.beginPath();g.arc(4,-52,k==='staff'?104:64,-2.4,.9);g.stroke()}
  g.save();g.translate(4,-52);g.rotate(p.ang);drawWeapon(g,k,p,col,Hh.sk);g.restore();
@@ -599,11 +600,13 @@ function drawItem(it){
 }
 function supFx(e){fx.push({k:'sup',t:0,c:HEROES[e.hero].c,txt:HEROES[e.hero].n+'・'+SUPER[e.hero].n+'！'})}
 function drawSup(){
- for(const f of fx){if(f.k!=='sup')continue;const a=f.t<10?f.t/10:f.t>50?(70-f.t)/20:1;
-  ctx.globalAlpha=a*.35;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;
-  ctx.fillStyle=f.c;ctx.fillRect(0,H/2-46,W,92);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,H/2-46,W,92);
-  ctx.font='900 54px "Noto Serif TC","Songti TC","PMingLiU",serif';ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='#17151c';
-  const x=W/2+(f.t<10?(10-f.t)*40:0);ctx.strokeText(f.txt,x,H/2+19);ctx.fillStyle='#fff';ctx.fillText(f.txt,x,H/2+19);ctx.globalAlpha=1}
+ /* 大招名稱只在畫面最上方顯示一條細橫幅，不蓋住擂台中間，也不把畫面變暗 */
+ let n=0;
+ for(const f of fx){if(f.k!=='sup')continue;const a=f.t<8?f.t/8:f.t>40?(55-f.t)/15:1,y=20+n*58;n++;
+  ctx.globalAlpha=a*.92;const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.2,f.c);g.addColorStop(.8,f.c);g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,y,W,50);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(0,y,W,50);ctx.globalAlpha=a;
+  ctx.font='900 34px "Noto Serif TC","Songti TC","PMingLiU",serif';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#17151c';
+  const x=W/2+(f.t<8?(8-f.t)*50:0);ctx.strokeText(f.txt,x,y+37);ctx.fillStyle='#fff';ctx.fillText(f.txt,x,y+37);ctx.globalAlpha=1}
 }
 function drawHud(){
  const n=ents.length;if(!n)return;const cw=Math.min(290,(W-60)/n-12),x0=(W-(cw+12)*n+12)/2;
@@ -669,7 +672,7 @@ function update(){
  frame++;
  if(mode==='online'&&R)onlineTick();
  else{const inp=me?readIn():null;for(const e of ents)step(e,e.bot?botIn(e,ents):inp);for(const e of ents)checkHits(e,ents);itemsTick(ents,ents)}
- for(const f of fx)f.t++;fx=fx.filter(f=>f.t<(f.k==='hit'?12:f.k==='sup'?70:f.k==='txt'?50:60));
+ for(const f of fx)f.t++;fx=fx.filter(f=>f.t<(f.k==='hit'?12:f.k==='sup'?55:f.k==='txt'?50:60));
  matchCheck();
 }
 let last=performance.now(),acc=0;
