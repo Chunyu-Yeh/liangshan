@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>梁山大亂鬥</title>
+<meta name="description" content="水滸傳梁山好漢 3D 平台格鬥：把對手打出場外！最多 4 人連線，點開就能玩。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 熱血街機，像說書人拍醒木
+   IDEA: 梁山泊上空的浮空擂台，把對手打飛出場外
+   COLOUR and TYPE: 朱紅 #b3261e、金 #d9a441、墨 #17151c；Noto Serif TC 900 標題 + Noto Sans TC */
+:root{color-scheme:light dark;--bg:light-dark(#f1e9d8,#141218);--ink:light-dark(#1c1a20,#f2ece0);--mut:light-dark(#62594b,#aaa295);--card:light-dark(#fffaf0,#1f1c24);--red:#b3261e;--gold:#d9a441;--line:light-dark(#d9ccb2,#35303b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,36px) max(4vw,12px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font:900 clamp(32px,5vw,50px)/1.05 "Noto Serif TC","Songti TC","PMingLiU",serif;margin:0;color:var(--red)}
+.top p{margin:0;color:var(--mut)}
+.cab{position:relative;padding:12px;border-radius:12px;background:linear-gradient(#8f1d17,#6d140f);box-shadow:inset 0 0 0 3px var(--gold),0 18px 40px rgba(0,0,0,.35)}
+.scr{position:relative;border-radius:6px;overflow:hidden;background:#17151c;aspect-ratio:16/9}
+#gl,#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv{pointer-events:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,14,28,.6);color:#fff;text-align:center;padding:10px}
+.ov p{margin:0;font:900 clamp(22px,4.5vw,52px)/1.1 "Noto Serif TC","Songti TC","PMingLiU",serif;text-shadow:0 3px 0 #000}
+.ov .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hide{display:none!important}
+.b{border:0;border-radius:10px;padding:8px 20px;font-weight:900;background:var(--gold);color:#1c1a20;box-shadow:0 4px 0 #8a6420}
+.b.alt{background:#fff;box-shadow:0 4px 0 #999}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6420}
+.b:disabled{opacity:.5;cursor:wait}
+#stageWrap:fullscreen,#stageWrap:-webkit-full-screen{background:#0d0b12;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px;gap:8px;overflow:auto}
+#stageWrap:fullscreen .top{display:none}#stageWrap:fullscreen .cab{width:min(100%,calc((100vh - 70px)*16/9));padding:6px}
+#stageWrap:fullscreen .tools{color:#f2ece0}#stageWrap:fullscreen .pad{width:100%;position:fixed;bottom:8px;left:0;padding:0 16px;pointer-events:none}#stageWrap:fullscreen .pad>*{pointer-events:auto;opacity:.8}
+.tools{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px;color:var(--mut)}
+.tools label{display:flex;gap:6px;align-items:center}.tools input[type=range]{width:100px}.tools select{border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);color:var(--ink);min-height:32px}
+.tools .t{min-height:36px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:4px 14px;font-weight:500}
+.ov small{color:#ddd;font-size:14px}
+.joy{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#3a3342 0 30%,#2b2630 31%);box-shadow:inset 0 0 0 3px #4a4252,0 4px 0 #000;position:relative;touch-action:none;flex:none}
+.joy .knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#6b6075;box-shadow:0 3px 0 #000;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#f2ece0;font-weight:900}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px}
+.lbl{font-size:14px;color:var(--mut);margin-bottom:6px;font-weight:500}
+.heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:1000px){.heroes{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.heroes{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.heroes{grid-template-columns:minmax(0,1fr)}}
+.hero{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:6px 8px}
+.hero[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.hero canvas{width:72px;height:81px;border-radius:8px;background:linear-gradient(#4a3466,#2a2235)}
+.hero b{display:block;font:900 18px/1.2 "Noto Serif TC","Songti TC","PMingLiU",serif}
+.hero small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;align-items:end}
+.form label{display:grid;gap:4px;font-weight:500;color:var(--mut);font-size:14px}
+.form input,.form select{border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);min-height:44px}
+.acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.msg{margin:0;color:var(--red);font-weight:500;min-height:1.5em}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pad{display:none;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pad .ab{display:grid;grid-template-columns:repeat(3,60px);gap:10px}
+.pad button{width:60px;height:60px;border-radius:50%;border:0;font-weight:900;font-size:15px;background:#2b2630;color:#fff;box-shadow:0 4px 0 #000;touch-action:none}
+.pad button.atk{background:var(--red)}.pad button.jmp{background:var(--gold);color:#1c1a20}.pad button.sp{background:#6b4fa0}
+@media (pointer:coarse),(max-width:700px){.pad{display:flex}}
+@media (max-width:430px){.joy{width:120px;height:120px}.pad .ab{grid-template-columns:repeat(3,52px)}.pad button{width:52px;height:52px;font-size:14px}}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.help h2{font:900 20px/1.2 "Noto Serif TC","Songti TC","PMingLiU",serif;margin:0 0 8px}
+.help table{width:100%;border-collapse:collapse;font-size:15px}
+.help th{text-align:left;color:var(--mut);font-weight:500;font-size:13px;padding:4px 6px 4px 0;border-bottom:2px solid var(--line)}
+.help td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.keys td:last-child{text-align:right;white-space:nowrap}
+kbd{font:600 13px/1 ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 6px}
+.help p{margin:0 0 8px;color:var(--mut)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<div id="stageWrap">
+<div class="top"><h1>梁山大亂鬥</h1><p>把對手打出場外！挑一位好漢，最多 4 人連線對打。</p></div>
+<div class="cab"><div class="scr">
+<canvas id="gl" aria-label="遊戲畫面"></canvas>
+<canvas id="cv" width="1280" height="720"></canvas>
+<div id="load">載入 3D 擂台中…</div>
+<div id="over" class="ov hide"><p id="win"></p><div class="row"><button class="b" id="bAgain">再來一局</button><button class="b alt" id="bQuit">回主選單</button></div></div>
+<div id="pause" class="ov hide"><p>暫停</p><div class="row"><button class="b" id="bResume">繼續</button><button class="b alt" id="bPauseQuit">回主選單</button></div><small>Esc／P 或手把 Start 也可以暫停</small></div>
+</div></div>
+<div class="pad" id="pad">
+<div class="joy" id="joy" aria-label="移動搖桿"><div class="knob"></div></div>
+<div class="ab"><button data-a="dodge">閃</button><button class="atk" data-a="atk">攻</button><button class="sp" data-a="sp">必</button><button data-a="super" class="jmp">招</button><button class="jmp" data-a="jump">跳</button></div>
+</div>
+<div class="tools" role="group" aria-label="遊戲設定">
+<button class="t" id="bMute" aria-pressed="false">🔊 聲音</button>
+<label>音效<input type="range" id="vSfx" min="0" max="100" value="80"></label>
+<label>音樂<input type="range" id="vMus" min="0" max="100" value="45"></label>
+<label>畫質<select id="quality"><option value="auto">自動</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></label>
+<label class="ck"><input type="checkbox" id="showFps">顯示 FPS</label>
+<button class="t" id="bPause">暫停</button>
+<button class="t" id="bFull">全螢幕</button>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap panel">
+<div id="pMenu" style="display:grid;gap:16px">
+<div><div class="lbl">選擇好漢</div><div class="heroes" id="heroes"></div></div>
+<div class="form">
+<label>暱稱<input id="nm" maxlength="10" value="新上山的好漢" autocomplete="off"></label>
+<label>房間代碼（朋友要輸入一樣的）<input id="code" maxlength="20" value="arena" autocomplete="off"></label>
+<label>電腦人數（練習／本機多人）<select id="nb"><option value="0">不加電腦（本機多人用）</option><option value="1">1 個電腦</option><option value="2">2 個電腦</option><option value="3" selected>3 個電腦</option></select></label>
+</div>
+<div class="acts"><button class="b" id="bOn">連線對戰</button><button class="b alt" id="bSolo">打電腦練習</button><button class="b alt" id="bLocal">本機多人（手把／同一台鍵盤）</button><button class="b alt" id="bInv">複製邀請連結</button><button class="b alt" id="bNew">換新房間代碼</button></div>
+<p class="msg" id="msg" role="status"></p>
+</div>
+<div id="pPlay" class="bar hide"><span id="info"></span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b alt" id="bInv2">複製邀請連結</button><button class="b alt" id="bExit">離開</button></span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap help">
+<div><h2>鍵盤操作</h2><table class="keys">
+<tr><td>移動</td><td><kbd>A</kbd> <kbd>D</kbd> 或 <kbd>←</kbd> <kbd>→</kbd></td></tr>
+<tr><td>方向（配合攻擊、必殺）</td><td><kbd>W</kbd> <kbd>S</kbd> 或 <kbd>↑</kbd> <kbd>↓</kbd></td></tr>
+<tr><td>跳（空中可再跳）</td><td><kbd>空白</kbd> <kbd>I</kbd></td></tr>
+<tr><td>攻擊：方向＋按一下</td><td><kbd>J</kbd> <kbd>Z</kbd></td></tr>
+<tr><td>猛擊：在地上按住攻擊蓄力，放開打出</td><td><kbd>J</kbd> <kbd>Z</kbd> 按住</td></tr>
+<tr><td>必殺技：方向＋必殺（↑必殺是返場技）</td><td><kbd>K</kbd> <kbd>X</kbd></td></tr>
+<tr><td>閃避：地上翻滾、空中閃避</td><td><kbd>L</kbd> <kbd>C</kbd></td></tr>
+<tr><td>大招（下方金色氣條集滿）</td><td><kbd>U</kbd> <kbd>V</kbd></td></tr>
+<tr><td>快速下墜／穿過木台</td><td>空中或木台上按 <kbd>S</kbd></td></tr>
+<tr><td>暫停（練習、本機多人）</td><td><kbd>Esc</kbd> <kbd>P</kbd></td></tr>
+<tr><td>靜音</td><td><kbd>M</kbd></td></tr>
+</table>
+<h2 style="margin-top:18px">手把操作</h2><table class="keys">
+<tr><td>移動／方向</td><td>左搖桿或十字鍵</td></tr>
+<tr><td>攻擊（按住蓄力猛擊）</td><td><kbd>A</kbd></td></tr>
+<tr><td>必殺技</td><td><kbd>B</kbd></td></tr>
+<tr><td>跳</td><td><kbd>X</kbd></td></tr>
+<tr><td>大招</td><td><kbd>Y</kbd></td></tr>
+<tr><td>閃避</td><td>肩鍵或板機</td></tr>
+<tr><td>暫停</td><td><kbd>Start</kbd></td></tr>
+</table>
+<p style="margin-top:8px">PS 手把對應位置：✕ 攻擊、○ 必殺、□ 跳、△ 大招。接上手把後按任一鍵就能用；練習和連線時，手把和鍵盤可以一起用。</p>
+<h2 style="margin-top:18px">本機多人</h2>
+<p>最多 4 人在同一台電腦對打：按「本機多人」，每個人用自己的手把，或同一張鍵盤的左手區（WASD＋J K L U＋空白）、右手區（方向鍵＋, . / '＋右 Shift，有數字鍵盤也可以用 0 1 2 3 5），按「攻擊」加入，←→ 選好漢，再按「攻擊」準備。全部準備好 3 秒後開打。人數不夠可以在「電腦人數」加電腦。</p>
+<h2 style="margin-top:18px">規則</h2>
+<p>沒有血條：每次被打中，畫面下方的 <b>% 數</b> 會上升，% 數越高被打得越遠。被打飛出畫面上下左右的邊界就少一條命（每人 3 條），最後還留在場上的人獲勝。</p>
+<p>被打出場外別放棄：用二段跳、空中閃避和 <b>↑＋必殺（返場技）</b> 飛回來，靠近擂台邊緣會自動抓住邊緣。對手正在飛回來時，可以追出去攔截他。</p>
+<p>連線對戰：按「複製邀請連結」傳給朋友，或請朋友輸入一樣的房間代碼。第一個進房的人是房主，房主離開房間就會解散。前 4 人上場，之後的人觀戰。連不上的話，換一個新的房間代碼再試，或改用手機熱點。</p>
+</div>
+<div><h2>好漢必殺技</h2><table class="stack" id="stab"><thead><tr><th>好漢</th><th>必殺（中／←→／↑／↓）</th><th>大招</th></tr></thead><tbody></tbody></table>
+<h2 style="margin-top:18px">攻擊招式</h2><table class="stack"><thead><tr><th>按法</th><th>地上</th><th>空中</th></tr></thead><tbody>
+<tr><td data-l="按法"><kbd>J</kbd></td><td data-l="地上">快速連打，起手用</td><td data-l="空中">迴旋斬，四周都打</td></tr>
+<tr><td data-l="按法">←→＋<kbd>J</kbd></td><td data-l="地上">往前橫劈</td><td data-l="空中">前斬／往後的強力後踢</td></tr>
+<tr><td data-l="按法">↑＋<kbd>J</kbd></td><td data-l="地上">往上挑，接空中連段</td><td data-l="空中">往上打，追擊頭頂的人</td></tr>
+<tr><td data-l="按法">↓＋<kbd>J</kbd></td><td data-l="地上">掃腿</td><td data-l="空中">往下砸，場外打中會直接把人砸下去</td></tr>
+<tr><td data-l="按法">按住 <kbd>J</kbd></td><td data-l="地上">猛擊（可配合 ↑ 或 ↓），蓄越久越痛，用來擊墜</td><td data-l="空中">—</td></tr>
+</tbody></table>
+<h2 style="margin-top:18px">道具</h2><p>場上會有道具撐著小紅傘從天上降落，有人被擊墜時也可能掉出道具。碰到就會撿起來，放太久會消失。</p><table class="stack" id="itab"><thead><tr><th>道具</th><th>效果</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
