@@ -85,9 +85,9 @@ kbd{font:600 13px/1 ui-monospace,monospace;background:var(--card);border:1px sol
 <div class="form">
 <label>暱稱<input id="nm" maxlength="10" value="新上山的好漢" autocomplete="off"></label>
 <label>房間代碼（朋友要輸入一樣的）<input id="code" maxlength="20" value="arena" autocomplete="off"></label>
-<label>練習時的電腦人數<select id="nb"><option value="1">1 個電腦</option><option value="2">2 個電腦</option><option value="3" selected>3 個電腦</option></select></label>
+<label>電腦人數（練習／本機多人）<select id="nb"><option value="0">不加電腦（本機多人用）</option><option value="1">1 個電腦</option><option value="2">2 個電腦</option><option value="3" selected>3 個電腦</option></select></label>
 </div>
-<div class="acts"><button class="b" id="bOn">連線對戰</button><button class="b alt" id="bSolo">打電腦練習</button><button class="b alt" id="bInv">複製邀請連結</button><button class="b alt" id="bNew">換新房間代碼</button></div>
+<div class="acts"><button class="b" id="bOn">連線對戰</button><button class="b alt" id="bSolo">打電腦練習</button><button class="b alt" id="bLocal">本機多人（手把／同一台鍵盤）</button><button class="b alt" id="bInv">複製邀請連結</button><button class="b alt" id="bNew">換新房間代碼</button></div>
 <p class="msg" id="msg" role="status"></p>
 </div>
 <div id="pPlay" class="bar hide"><span id="info"></span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b alt" id="bInv2">複製邀請連結</button><button class="b alt" id="bExit">離開</button></span></div>
@@ -109,6 +109,17 @@ kbd{font:600 13px/1 ui-monospace,monospace;background:var(--card);border:1px sol
 <tr><td>大招（下方金色氣條集滿）</td><td><kbd>U</kbd> <kbd>V</kbd></td></tr>
 <tr><td>快速下墜／穿過木台</td><td>空中或木台上按 <kbd>S</kbd></td></tr>
 </table>
+<h2 style="margin-top:18px">手把操作</h2><table class="keys">
+<tr><td>移動／方向</td><td>左搖桿或十字鍵</td></tr>
+<tr><td>攻擊（按住蓄力猛擊）</td><td><kbd>A</kbd></td></tr>
+<tr><td>必殺技</td><td><kbd>B</kbd></td></tr>
+<tr><td>跳</td><td><kbd>X</kbd></td></tr>
+<tr><td>大招</td><td><kbd>Y</kbd></td></tr>
+<tr><td>閃避</td><td>肩鍵或板機</td></tr>
+</table>
+<p style="margin-top:8px">PS 手把對應位置：✕ 攻擊、○ 必殺、□ 跳、△ 大招。接上手把後按任一鍵就能用；練習和連線時，手把和鍵盤可以一起用。</p>
+<h2 style="margin-top:18px">本機多人</h2>
+<p>最多 4 人在同一台電腦對打：按「本機多人」，每個人用自己的手把，或同一張鍵盤的左手區（WASD＋J K L U＋空白）、右手區（方向鍵＋, . / '＋右 Shift，有數字鍵盤也可以用 0 1 2 3 5），按「攻擊」加入，←→ 選好漢，再按「攻擊」準備。全部準備好 3 秒後開打。人數不夠可以在「電腦人數」加電腦。</p>
 <h2 style="margin-top:18px">規則</h2>
 <p>沒有血條：每次被打中，畫面下方的 <b>% 數</b> 會上升，% 數越高被打得越遠。被打飛出畫面上下左右的邊界就少一條命（每人 3 條），最後還留在場上的人獲勝。</p>
 <p>被打出場外別放棄：用二段跳、空中閃避和 <b>↑＋必殺（返場技）</b> 飛回來，靠近擂台邊緣會自動抓住邊緣。對手正在飛回來時，可以追出去攔截他。</p>
@@ -219,7 +230,8 @@ let mode='demo',ents=[],me=null,R=null,remotes=new Map(),frame=0,fx=[],smoke=[],
 let items=[],itemT=480,itemSeq=0,picked=[],shake=0,fin=null;
 function mk(o){return Object.assign({key:'',x:0,y:0,vx:0,vy:0,kx:0,ky:0,f:1,pc:0,st:3,mv:'',mf:0,ak:0,cg:0,chg:0,pend:0,pdir:'n',pdx:0,hs:0,hsMax:0,hstop:0,inv:0,dg:'',df:0,ddx:0,dcool:0,ldg:0,lt:0,lcool:0,lag:0,jumps:1,ground:false,onSolid:false,drop:0,ff:0,usedUp:0,usedSide:0,usedAD:0,dead:0,rd:0,slot:0,hit:[],cf:[],hero:0,pj:[],pjc:0,mt:0,bf:{spd:0,pow:0,shd:0},rg:0,fz:0,name:'',bot:false,ab:0,abDir:'n',abx:0,sb:0,sbDir:'n',sbx:0,jb:0,db:0,ub:0,roll:0,trail:[],hold:0,think:0,plan:0},o)}
 function respawn(e,fromSky){e.x=SPAWN[e.slot%4];e.y=fromSky?560:0;e.vx=e.vy=e.kx=e.ky=0;e.pc=0;e.inv=fromSky?150:60;e.mv='';e.hs=0;e.dead=0;e.dg='';e.ldg=0;e.lag=0;e.f=e.x<0?1:-1;e.ground=!fromSky;e.jumps=HEROES[e.hero].jn-1;e.usedUp=e.usedSide=e.usedAD=0;e.cg=0;e.pend=0}
-function label(e){return e===me?'你':e.bot?HEROES[e.hero].n:e.name}
+const PCOL=['#ff4b3a','#3d8fd1','#f5c518','#3fbf6f'];
+function label(e){return e===me?'你':e.pl?'P'+e.pl:e.bot?HEROES[e.hero].n:e.name}
 const isInv=e=>{if(e.inv>0)return true;if(e.dg){const w=e.dg==='spot'?[2,18]:e.dg==='roll'?[3,16]:[2,16];return e.df>=w[0]&&e.df<=w[1]}if(e.mv){const m=MOVES[e.hero][e.mv];if(m&&m.inv&&e.mf>=m.inv[0]&&e.mf<=m.inv[1])return true}return false};
 function ko(e){
  if(e.dead||e.st<=0)return;e.st--;e.dead=70;e.mv='';e.hs=0;e.cg=0;e.ldg=0;
@@ -407,6 +419,7 @@ function applyHit(v,a,h,dir,mult,key){
  const dead=lethal(v.x,v.y,v.kx,v.ky,v.hs+25)&&v.st>0;
  if(dead){stop=24;v.fz++;startFinish(v)}
  v.hstop=stop;if(a&&a.hstop!==undefined&&(mode!=='online'||a===me))a.hstop=stop;
+ rumble(v,dead?30:K/7);if(a)rumble(a,Math.min(10,A));
  shake=Math.max(shake,Math.min(26,K/9));
  fx.push({k:'spark',x:v.x+(a?Math.sign(a.x-v.x)*14:0),y:v.y+60,t:0,big:K>90});
 }
@@ -479,23 +492,48 @@ function botIn(b,all){
  return i;
 }
 
-/* ========== 輸入 ========== */
-const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyI:'jump',KeyJ:'atk',KeyZ:'atk',KeyK:'sp',KeyX:'sp',KeyL:'dodge',KeyC:'dodge',KeyU:'super',KeyV:'super'};
-const kd={},td={},kp={};let prev={};
-addEventListener('keydown',e=>{const a=KM[e.code];if(!a||/INPUT|SELECT/.test(e.target.tagName))return;if(!e.repeat)kp[a]=true;kd[a]=true;if(me)e.preventDefault()});
-addEventListener('keyup',e=>{const a=KM[e.code];if(a)kd[a]=false});
-addEventListener('blur',()=>{for(const k in kd)kd[k]=false});
+/* ========== 輸入：鍵盤（可分兩組）、觸控、手把 ========== */
+const ACTS=['left','right','up','down','jump','atk','sp','dodge','super'];
+const SETS={
+ main:{left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['Space','KeyI'],atk:['KeyJ','KeyZ'],sp:['KeyK','KeyX'],dodge:['KeyL','KeyC'],super:['KeyU','KeyV']},
+ kb1:{left:['KeyA'],right:['KeyD'],up:['KeyW'],down:['KeyS'],jump:['Space','KeyI'],atk:['KeyJ'],sp:['KeyK'],dodge:['KeyL'],super:['KeyU']},
+ kb2:{left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['ShiftRight','Numpad0'],atk:['Comma','Numpad1'],sp:['Period','Numpad2'],dodge:['Slash','Numpad3'],super:['Quote','Numpad5']}};
+const GAMEKEYS=new Set(Object.values(SETS).flatMap(S=>Object.values(S).flat()));
+const kc={},kpc=new Set(),td={},tp={};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(!e.repeat)kpc.add(e.code);kc[e.code]=true;if((me||mode==='local'||mode==='lobby')&&GAMEKEYS.has(e.code))e.preventDefault()});
+addEventListener('keyup',e=>{kc[e.code]=false});
+addEventListener('blur',()=>{for(const k in kc)kc[k]=false});
 for(const btn of $('pad').querySelectorAll('button')){
  const a=btn.dataset.a,off=()=>{td[a]=false};
- btn.addEventListener('pointerdown',e=>{e.preventDefault();td[a]=true;kp[a]=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}});
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();td[a]=true;tp[a]=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}});
  btn.addEventListener('pointerup',off);btn.addEventListener('pointercancel',off);btn.addEventListener('lostpointercapture',off);
  btn.addEventListener('contextmenu',e=>e.preventDefault());
 }
-function readIn(){
- const h={};for(const a of ['left','right','up','down','jump','atk','sp','dodge','super'])h[a]=!!(kd[a]||td[a]);
- const P=a=>!!kp[a]||h[a]&&!prev[a];
- const r={left:h.left,right:h.right,up:h.up,down:h.down,atk:h.atk,jumpP:P('jump'),atkP:P('atk'),spP:P('sp'),dodgeP:P('dodge'),superP:P('super'),downP:P('down')};
- for(const k in kp)kp[k]=false;prev=h;return r}
+/* 手把：標準配置（Xbox／PS／Switch Pro 皆可）。A 攻擊、B 必殺、X 跳、Y 大招、LB/RB/LT/RT 閃避 */
+const pads=()=>{try{return navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(_){return[]}};
+function padState(i){
+ const g=pads()[i];if(!g||!g.connected)return null;
+ const b=k=>!!(g.buttons[k]&&(g.buttons[k].pressed||g.buttons[k].value>.5)),ax=g.axes[0]||0,ay=g.axes[1]||0;
+ return{left:ax<-.5||b(14),right:ax>.5||b(15),up:ay<-.6||b(12),down:ay>.6||b(13),atk:b(0),sp:b(1),jump:b(2),super:b(3),dodge:b(4)||b(5)||b(6)||b(7),start:b(9)}}
+const firstPad=()=>pads().findIndex(g=>g&&g.connected);
+function rawHeld(src){
+ if(src.kind==='pad')return padState(src.i)||{};
+ const S=SETS[src.kind],h={};for(const a of ACTS)h[a]=S[a].some(c=>kc[c]);
+ if(src.kind==='main'){for(const a of ACTS)h[a]=h[a]||!!td[a];const i=firstPad(),p=i>=0?padState(i):null;if(p)for(const a of ACTS)h[a]=h[a]||!!p[a]}
+ return h}
+function readCtl(ctl){
+ const h=rawHeld(ctl.src),pv=ctl.prev||{},kb=ctl.src.kind==='pad'?null:SETS[ctl.src.kind];
+ const P=a=>!!(kb&&kb[a].some(c=>kpc.has(c)))||(ctl.src.kind==='main'&&!!tp[a])||(!!h[a]&&!pv[a]);
+ ctl.prev=h;
+ return{left:!!h.left,right:!!h.right,up:!!h.up,down:!!h.down,atk:!!h.atk,jumpP:P('jump'),atkP:P('atk'),spP:P('sp'),dodgeP:P('dodge'),superP:P('super'),downP:P('down'),leftP:P('left'),rightP:P('right'),startP:!!h.start&&!pv.start}}
+const mainCtl={src:{kind:'main'},prev:{}};
+function readIn(){return readCtl(mainCtl)}
+function clearPressed(){kpc.clear();for(const k in tp)tp[k]=false}
+/* 手把震動：被打或打中人時 */
+function rumble(e,str){
+ let i=-1;if(e.ctl&&e.ctl.src.kind==='pad')i=e.ctl.src.i;else if(e===me)i=firstPad();if(i<0)return;
+ const g=pads()[i];try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(420,60+str*8),strongMagnitude:Math.min(1,str/25),weakMagnitude:Math.min(1,str/12)}).catch(()=>{})}catch(_){}
+}
 
 /* ========== 連線 ========== */
 function syncRemote(p){
@@ -633,21 +671,74 @@ function startDemo(){mode='demo';clearItems();me=null;demoT=0;ents=shuffle(HEROE
 function startSolo(){
  mode='solo';clearItems();me=mk({key:'me',name:myName(),hero:myH,slot:0});respawn(me);ents=[me];
  const hs=shuffle(HEROES.map((_,i)=>i).filter(h=>h!==myH));
- for(let i=0;i<+$('nb').value;i++)ents.push(mkBot(i+1,hs[i]));
+ for(let i=0;i<Math.max(1,+$('nb').value);i++)ents.push(mkBot(i+1,hs[i]));
  hideOver();showPanel(true);save();$('info').textContent=`練習模式：${HEROES[myH].n}，把電腦全部打出場外！`;
+}
+/* ========== 本機多人：大廳 → 對戰 ========== */
+let lobby=null;
+const srcKey=s=>s.kind==='pad'?'pad'+s.i:s.kind;
+const srcName=s=>s.kind==='pad'?'手把 '+(s.i+1):s.kind==='kb1'?'鍵盤左手':'鍵盤右手';
+function startLobby(){mode='lobby';clearItems();me=null;ents=[];lobby={slots:[],watch:{},cd:0};hideOver();showPanel(true);$('info').textContent='本機多人：每位玩家用自己的鍵盤區或手把按「攻擊」加入';try{$('gl').scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}
+function lobbyBots(){return clamp(+$('nb').value,0,4-lobby.slots.length)}
+function lobbyTick(){
+ const cands=[{kind:'kb1'},{kind:'kb2'}];pads().forEach((g,i)=>{if(g&&g.connected)cands.push({kind:'pad',i})});
+ for(const src of cands){
+  const k=srcKey(src),ctl=lobby.watch[k]||(lobby.watch[k]={src,prev:{}}),r=readCtl(ctl),sl=lobby.slots.find(x=>srcKey(x.src)===k);
+  if(!sl){if((r.atkP||r.startP)&&lobby.slots.length<4){const used=lobby.slots.map(x=>x.hero);let h=0;while(used.includes(h)&&h<6)h++;lobby.slots.push({src,ctl,hero:h,ready:false})}continue}
+  if(!sl.ready){if(r.leftP)sl.hero=(sl.hero+HEROES.length-1)%HEROES.length;if(r.rightP)sl.hero=(sl.hero+1)%HEROES.length;if(r.atkP||r.startP)sl.ready=true;else if(r.spP)lobby.slots.splice(lobby.slots.indexOf(sl),1)}
+  else if(r.spP)sl.ready=false;
+ }
+ for(const k in lobby.watch)if(!cands.some(c=>srcKey(c)===k)){delete lobby.watch[k];const i=lobby.slots.findIndex(x=>srcKey(x.src)===k);if(i>=0)lobby.slots.splice(i,1)}
+ const n=lobby.slots.length,ok=n>=1&&n+lobbyBots()>=2&&lobby.slots.every(x=>x.ready);
+ lobby.cd=ok?lobby.cd+1:0;if(lobby.cd>=150)startLocal();
+}
+function startLocal(){
+ if(!lobby||!lobby.slots.length){startLobby();return}
+ mode='local';clearItems();me=null;
+ ents=lobby.slots.map((sl,i)=>{const e=mk({key:'p'+i,name:'P'+(i+1),hero:sl.hero,slot:i,pl:i+1});e.ctl=sl.ctl;sl.ctl.prev={};respawn(e);return e});
+ const left=shuffle(HEROES.map((_,i)=>i).filter(h=>!ents.some(e=>e.hero===h)));
+ for(let i=0;i<lobbyBots();i++)ents.push(mkBot(ents.length,left[i]));
+ hideOver();showPanel(true);$('info').textContent='本機多人對戰！把其他人打出場外';
+}
+function drawLobby(){
+ ctx.fillStyle='rgba(20,14,28,.55)';ctx.fillRect(0,0,W,H);
+ ctx.textAlign='center';ctx.font='900 40px '+SERIF;ctx.lineWidth=7;ctx.strokeStyle='#17151c';ctx.fillStyle='#fff';ctx.strokeText('本機多人',W/2,68);ctx.fillText('本機多人',W/2,68);
+ ctx.font='500 18px '+FONT;ctx.fillStyle='#f2ece0';ctx.fillText('每位玩家按自己的「攻擊」加入　←→ 換好漢　再按「攻擊」準備　「必殺」取消',W/2,100);
+ const cw=270,ch=330,x0=(W-(cw+16)*4+16)/2,y0=122;
+ for(let i=0;i<4;i++){
+  const x=x0+i*(cw+16),sl=lobby.slots[i];
+  ctx.fillStyle=sl?'rgba(31,28,36,.92)':'rgba(31,28,36,.55)';rr(ctx,x,y0,cw,ch,14);
+  ctx.strokeStyle=sl?PCOL[i]:'rgba(255,255,255,.25)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,y0,cw,ch,14);ctx.stroke();
+  ctx.textAlign='center';ctx.font='900 26px '+FONT;ctx.fillStyle=sl?PCOL[i]:'#888';ctx.fillText('P'+(i+1),x+cw/2,y0+36);
+  if(!sl){ctx.font='500 17px '+FONT;ctx.fillStyle='#bbb';ctx.fillText('按「攻擊」加入',x+cw/2,y0+ch/2);continue}
+  ctx.font='500 14px '+FONT;ctx.fillStyle='#bbb';ctx.fillText(srcName(sl.src),x+cw/2,y0+58);
+  if(menuShots[sl.hero])ctx.drawImage(menuShots[sl.hero],x+cw/2-80,y0+66,160,180);
+  ctx.font='900 30px '+SERIF;ctx.fillStyle='#fff';ctx.fillText(HEROES[sl.hero].n,x+cw/2,y0+278);
+  if(!sl.ready){ctx.font='900 26px '+FONT;ctx.fillStyle='#d9a441';ctx.fillText('◀',x+30,y0+276);ctx.fillText('▶',x+cw-30,y0+276)}
+  ctx.font='900 17px '+FONT;ctx.fillStyle=sl.ready?'#6fe0a5':'#ffd76a';ctx.fillText(sl.ready?'準備好了！':'按「攻擊」準備',x+cw/2,y0+312);
+ }
+ ctx.textAlign='center';ctx.font='500 15px '+FONT;ctx.fillStyle='#e6dccb';
+ const bots=lobbyBots();
+ const lines=['鍵盤左手：WASD 移動・空白 跳・J 攻擊・K 必殺・L 閃避・U 大招','鍵盤右手：方向鍵・右 Shift 跳・, 攻擊・. 必殺・/ 閃避・\' 大招（或數字鍵盤 0／1／2／3／5）','手把：搖桿或十字鍵・A 攻擊・B 必殺・X 跳・Y 大招・肩鍵／板機 閃避'];
+ lines.forEach((t,i)=>ctx.fillText(t,W/2,y0+ch+28+i*22));
+ const n=lobby.slots.length;let msg=`電腦：${bots} 個（在下方選單調整）`;
+ if(lobby.cd>0)msg=`全部準備好了！${Math.ceil((150-lobby.cd)/60)} 秒後開打`;else if(n&&n+bots<2)msg='至少要 2 位玩家，或在下方選單加電腦';
+ ctx.font='900 22px '+FONT;ctx.lineWidth=5;ctx.strokeStyle='#17151c';ctx.fillStyle=lobby.cd>0?'#6fe0a5':'#fff';ctx.strokeText(msg,W/2,H-24);ctx.fillText(msg,W/2,H-24);
 }
 function showPanel(play){$('pMenu').classList.toggle('hide',play);$('pPlay').classList.toggle('hide',!play)}
 function hideOver(){overShown=null;$('over').classList.add('hide')}
 function matchCheck(){
+ if(mode==='lobby')return;
  const live=ents.filter(e=>e.st>0),done=ents.length>=2&&live.length<=1;
  if(mode==='demo'){if(done&&++demoT>150)startDemo();return}
  if(!done){if(overShown!==null)hideOver();return}
- const w=live[0],t=w?(w===me?'你贏了！':`${label(w)} 獲勝！`):'平手！';
+ const w=live[0],t=w?(w===me?'你贏了！':w.pl?`P${w.pl}（${HEROES[w.hero].n}）獲勝！`:`${label(w)} 獲勝！`):'平手！';
  if(overShown!==t){overShown=t;$('win').textContent=t;$('over').classList.remove('hide')}
 }
-$('bAgain').onclick=()=>{if(mode==='solo')startSolo();else if(mode==='online'){me.rd++;resetMe();hideOver()}};
+$('bAgain').onclick=()=>{if(mode==='solo')startSolo();else if(mode==='local')startLocal();else if(mode==='online'){me.rd++;resetMe();hideOver()}};
 $('bQuit').onclick=$('bExit').onclick=()=>{mode==='online'?leave():startDemo()};
-$('bOn').onclick=goOnline;$('bSolo').onclick=startSolo;
+$('nb').onchange=save;
+$('bOn').onclick=goOnline;$('bSolo').onclick=startSolo;$('bLocal').onclick=startLobby;
 $('bInv').onclick=()=>{const c=codeNow();$('code').value=c;copyInvite(c)};$('bInv2').onclick=()=>copyInvite(roomCode);$('bNew').onclick=()=>{$('code').value=newCode();$('msg').textContent='已換成新的房間代碼。'};
 
 /* ========== 3D：渲染器、鏡頭 ========== */
@@ -958,7 +1049,7 @@ function drawLabels(){
  for(const e of ents){if(e.st<=0||e.dead)continue;const sc=HEROES[e.hero].sc,[x,y]=proj(e.x,e.y+(e.ldg?165:140)*sc);
   if(x<-20||x>W+20||y<-20||y>H+20)continue;
   ctx.font='900 15px '+FONT;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.fillStyle='#fff';const nm=label(e);ctx.strokeText(nm,x,y);ctx.fillText(nm,x,y);
-  if(e===me){ctx.fillStyle=HEROES[e.hero].c;ctx.beginPath();ctx.moveTo(x-7,y+5);ctx.lineTo(x+7,y+5);ctx.lineTo(x,y+13);ctx.fill()}
+  if(e===me||e.pl){ctx.fillStyle=e.pl?PCOL[e.pl-1]:HEROES[e.hero].c;ctx.beginPath();ctx.moveTo(x-7,y+5);ctx.lineTo(x+7,y+5);ctx.lineTo(x,y+13);ctx.fill()}
   if(e.cg){ctx.strokeStyle='#ffd76a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y+30,12,-Math.PI/2,-Math.PI/2+TAU*e.chg/60);ctx.stroke()}
  }}
 function drawEdgeMarks(){
@@ -982,7 +1073,7 @@ function drawHud(){
   const x=x0+i*(cw+14),y=H-92,Hh=HEROES[e.hero],out=e.st<=0;
   ctx.fillStyle='rgba(20,14,28,.82)';rr(ctx,x,y,cw,80,12);ctx.fillStyle=Hh.c;rr(ctx,x,y,7,80,4);
   ctx.save();ctx.beginPath();ctx.arc(x+46,y+40,32,0,7);ctx.fillStyle='#3a2a4e';ctx.fill();ctx.clip();if(portraits[e.hero]){if(out)ctx.globalAlpha=.35;ctx.drawImage(portraits[e.hero],x+12,y+6,68,68)}ctx.restore();
-  ctx.textAlign='left';ctx.font='900 15px '+FONT;ctx.fillStyle=out?'#777':'#fff';ctx.fillText(e===me?'你・'+Hh.n:e.bot?Hh.n:e.name,x+86,y+22,cw-96);
+  ctx.textAlign='left';ctx.font='900 15px '+FONT;ctx.fillStyle=out?'#777':'#fff';if(e.pl){ctx.fillStyle=PCOL[e.pl-1];ctx.fillText('P'+e.pl,x+86,y+22);ctx.fillStyle=out?'#777':'#fff';ctx.fillText(Hh.n,x+112,y+22,cw-122)}else ctx.fillText(e===me?'你・'+Hh.n:e.bot?Hh.n:e.name,x+86,y+22,cw-96);
   for(let k=0;k<3;k++){ctx.fillStyle=k<e.st?Hh.c:'#444';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+92+k*16,y+38,6,0,7);ctx.fill();ctx.stroke()}
   if(e.bf){let bx=x+142;for(const [k,ch,c] of [['spd','快','#2f9e6a'],['pow','猛','#d9483b'],['shd','護','#3d8fd1']])if(e.bf[k]){ctx.fillStyle=c;rr(ctx,bx,y+29,17,17,4);ctx.fillStyle='#fff';ctx.font='900 11px '+FONT;ctx.textAlign='center';ctx.fillText(ch,bx+8.5,y+42);ctx.textAlign='left';bx+=20}}
   const pc=Math.floor(e.pc),pulse=e.hs>0&&e.hstop>0?1.2:1;
@@ -1024,14 +1115,17 @@ function render(){
  for(const e of ents){const m=models.get(e);if(m)drawTrail(e,m)}
  for(const e of ents)for(const r of e.pj)drawPJ(r);
  drawWorldFx();drawFinish();drawLabels();drawBlast();drawEdgeMarks();drawHud();drawSup();
- if(mode==='demo')banner('梁山好漢示範對打','在下方選好漢，按「連線對戰」或「打電腦練習」');
+ if(mode==='lobby')drawLobby();
+ else if(mode==='demo')banner('梁山好漢示範對打','在下方選好漢，按「連線對戰」或「打電腦練習」');
  else if(mode==='online'&&ents.length<2&&!spec)banner('等待對手加入…',`請朋友打開這個頁面，輸入房間代碼「${roomCode}」`);
  else if(me&&me.dead&&me.st>0)banner('重生中…');
 }
 function update(){
  frame++;
- if(mode==='online'&&R)onlineTick();
- else{const inp=me?readIn():null;for(const e of ents)step(e,e.bot?(e.idle?{}:botIn(e,ents)):inp);for(const e of ents)checkHits(e,ents);itemsTick(ents,ents)}
+ if(mode==='lobby')lobbyTick();
+ else if(mode==='online'&&R)onlineTick();
+ else{const inp=me?readIn():null;for(const e of ents)step(e,e.ctl?readCtl(e.ctl):e.bot?(e.idle?{}:botIn(e,ents)):inp);for(const e of ents)checkHits(e,ents);itemsTick(ents,ents)}
+ clearPressed();
  for(const f of fx)f.t++;fx=fx.filter(f=>f.t<({spark:14,ring:16,txt:50,sup:55,blast:50}[f.k]||60));
  for(const s of smoke)s.t++;smoke=smoke.filter(s=>s.t<40);
  if(shake>0)shake=Math.max(0,shake-1.2);
@@ -1061,8 +1155,8 @@ const menuShots=[];
 $('heroes').onclick=e=>{const b=e.target.closest('.hero');if(!b)return;myH=+b.dataset.h;renderMenu()};
 $('stab').tBodies[0].innerHTML=HEROES.map((h,i)=>`<tr><td data-l="好漢"><b>${h.n}</b></td><td data-l="必殺">${h.sp.join('／')}</td><td data-l="大招"><b>${SUPN[i][0]}</b>：${SUPN[i][1]}</td></tr>`).join('');
 $('itab').tBodies[0].innerHTML=ITEMS.map(I=>`<tr><td data-l="道具"><b>${I.n}</b></td><td data-l="效果">${I.d}</td></tr>`).join('');
-function save(){try{localStorage.setItem('liangshan',JSON.stringify({n:$('nm').value,code:$('code').value,h:myH}))}catch(_){}}
-try{const s=JSON.parse(localStorage.getItem('liangshan')||'{}');if(s.n)$('nm').value=String(s.n).slice(0,10);if(s.code)$('code').value=String(s.code).slice(0,20);if(s.h>=0&&s.h<HEROES.length)myH=s.h|0}catch(_){}
+function save(){try{localStorage.setItem('liangshan',JSON.stringify({n:$('nm').value,code:$('code').value,h:myH,nb:$('nb').value}))}catch(_){}}
+try{const s=JSON.parse(localStorage.getItem('liangshan')||'{}');if(s.n)$('nm').value=String(s.n).slice(0,10);if(s.code)$('code').value=String(s.code).slice(0,20);if(s.h>=0&&s.h<HEROES.length)myH=s.h|0;if(s.nb!=null&&/^[0-3]$/.test(s.nb))$('nb').value=s.nb}catch(_){}
 {const q=new URLSearchParams(location.search).get('room');if(q){$('code').value=q.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);$('msg').textContent='你收到了邀請！選好好漢，按「連線對戰」就能加入房間「'+$('code').value+'」。'}else if($('code').value==='arena')$('code').value=newCode()}
 addEventListener('pagehide',save);
 renderMenu();
@@ -1072,7 +1166,7 @@ $('load').remove();
 let last=performance.now(),acc=0;
 function loop(now){if(window.__P){last=now;requestAnimationFrame(loop);return}acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60}render();requestAnimationFrame(loop)}
 startDemo();requestAnimationFrame(loop);
-window.__LS={mockOnline(r,c){R=r;roomCode=c;mode="online";myJ=1;remotes.clear();clearItems();me=mk({key:"me",name:"t",hero:myH,slot:0});respawn(me);showPanel(true)},PREFIX,render,get fin(){return fin},get ents(){return ents},get me(){return me},update,startSolo,MOVES,HEROES,get fx(){return fx},setFrame:v=>frame=v,camera,renderer,scene,modelFor,applyPose};
+window.__LS={get lobby(){return lobby},startLobby,get mode(){return mode},mockOnline(r,c){R=r;roomCode=c;mode="online";myJ=1;remotes.clear();clearItems();me=mk({key:"me",name:"t",hero:myH,slot:0});respawn(me);showPanel(true)},PREFIX,render,get fin(){return fin},get ents(){return ents},get me(){return me},update,startSolo,MOVES,HEROES,get fx(){return fx},setFrame:v=>frame=v,camera,renderer,scene,modelFor,applyPose};
 </script>
 </body>
 </html>
