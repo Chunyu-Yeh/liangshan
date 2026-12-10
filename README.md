@@ -13,4 +13,24 @@
 - 道具：酒罈、戰鼓、神行甲馬、猛虎符、護心鏡，從天上隨機降落
 - 手把支援：A 攻擊、B 必殺、X 跳、Y 大招、肩鍵閃避，命中會震動
 - 本機多人：最多 4 人同一台電腦對打（每人一支手把，或同一張鍵盤分左右手區），可加電腦
+- 音效與背景音樂（即時合成）、暫停、畫質設定、全螢幕、新手提示
+- 可換成真正的 3D 模型：見 [MODELS.md](MODELS.md)
 - 連線對戰：按「複製邀請連結」傳給朋友，最多 4 人上場；也可以打電腦練習
+
+## 開發
+
+原始碼在 `game/`，用 Vite 打包：
+
+```bash
+npm install
+npm run dev      # 本機開發伺服器
+npm run build    # 建置到專案根目錄（index.html、assets/、models/）
+```
+
+- `game/src/sim/`：遊戲規則與物理（不依賴畫面，之後可以搬到伺服器）
+- `game/src/render/`：Three.js 3D 場景、模型、HUD
+- `game/src/net/`：連線（PeerJS）
+- `game/src/ui/`：選單、輸入、設定
+- `game/src/audio/`：音效與音樂
+
+推上 `main` 之後，GitHub Actions 會自動建置網站。根目錄的 `index.html`、`assets/`、`models/` 是建置產物，不要手動修改。
