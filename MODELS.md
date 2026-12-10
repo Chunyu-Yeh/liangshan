@@ -26,6 +26,32 @@
 | 檔案大小 | 每個 8 MB 以內，越小載入越快 |
 | 動畫 | 不需要。動作由遊戲依骨架即時產生 |
 
+## AI 建模提示詞
+
+在 Meshy、Tripo 這類工具選「文字轉 3D（Text to 3D）」，貼上「共同結尾」加上個別好漢的描述。用英文效果通常比較好。造型都是依小說描寫原創的，沒有參考任何公仔商品。
+
+**共同結尾（每位都要加在最後）：**
+
+```
+realistic sculpted statue style, painted resin figure look, realistic human proportions, weathered cloth with folds, muted earthy colors, full body, standing in T-pose with arms straight out to the sides, empty hands, no weapon, no pedestal, no base, separated fingers, game-ready character
+```
+
+| 代號 | 好漢 | 個別描述 |
+|---|---|---|
+| `wusong` | 武松 | `Song dynasty Chinese wandering warrior monk, tall and very muscular, black hair in a topknot with a black cloth headband, light stubble, dark red coarse cotton short jacket with rolled-up sleeves, wide cloth sash belt, loose trousers with wrapped leggings, straw sandals` |
+| `luzhishen` | 魯智深 | `huge heavyset Chinese Buddhist warrior monk, shaved bald head with small ordination dots, thick bushy black beard, large wooden prayer beads around the neck, grey-brown monk robe worn open at the chest, flower tattoos on the arms, cloth belt, heavy boots` |
+| `linchong` | 林沖 | `lean and strong Chinese military martial arts instructor, stern face, black hair tied up with a white headband, thin mustache and short beard, dark blue robe under a light lamellar armor vest, leather belt with bronze buckle, black boots` |
+| `likui` | 李逵 | `stocky dark-skinned Chinese wild warrior, fierce wide eyes, messy spiky black hair, full thick black beard, black sleeveless jacket showing bare muscular arms, red cloth sash, loose black trousers, bare feet` |
+| `huarong` | 花榮 | `handsome young Chinese archer general, calm face, black hair in a topknot with a green headband, white robe with light leather armor plates on the chest and shoulders, empty quiver on the back, leather bracers, tall boots` |
+| `yanqing` | 燕青 | `slim and agile young Chinese martial artist, handsome face, black hair in a topknot with a red headband, short green robe with a red sash, fitted trousers, cloth shoes, light and nimble build` |
+| `songjiang` | 宋江 | `middle-aged Chinese rebel leader and former clerk, kind but determined face, darker skin, short neat beard, black Song dynasty official hat with long horizontal side wings, purple scholar robe with wide sleeves, cloth belt, black boots` |
+
+**產生之後：**
+
+1. 從產生的結果挑一個最滿意的，讓工具做完貼圖。
+2. 如果工具有內建「自動綁骨／Rig」就直接用，匯出 `.glb`。沒有的話，匯出 `.fbx` 上傳到 Mixamo 自動綁骨，再下載 `.fbx`。
+3. 檔案不管是 `.glb` 還是 `.fbx`，都可以直接交給 Claude，轉檔、登記、測試動作會由 Claude 處理。
+
 ## 製作流程（以 AI 建模工具為例）
 
 1. 在 Meshy、Tripo 之類的工具用文字描述或自己的設定圖產生人物。
