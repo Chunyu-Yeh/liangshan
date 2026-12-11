@@ -1,0 +1,36 @@
+{
+  "name": "liangshan-desktop",
+  "private": true,
+  "version": "2.1.0",
+  "description": "梁山大亂鬥 桌面版",
+  "author": "Chunyu-Yeh",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.chunyuyeh.liangshan",
+    "productName": "梁山大亂鬥",
+    "files": ["main.cjs", "app/**", "build/icon.png"],
+    "directories": {"output": "release", "buildResources": "build"},
+    "win": {
+      "executableName": "LiangshanBrawl",
+      "icon": "build/icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "梁山大亂鬥",
+      "artifactName": "LiangshanBrawl-Setup-${version}.${ext}"
+    },
+    "portable": {"artifactName": "LiangshanBrawl-Portable-${version}.${ext}"},
+    "linux": {"executableName": "liangshanbrawl", "icon": "build/icon.png"}
+  }
+}

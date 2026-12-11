@@ -17,6 +17,7 @@ export function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 export function clearItems(){G.hint=null;G.paused=false;try{document.getElementById('pause').classList.add('hide')}catch(_){}G.items=[];G.picked=[];G.itemT=480;G.fx=[];G.smoke=[];G.fin=null}
 export function startDemo(){G.mode='demo';clearItems();G.me=null;G.demoT=0;G.ents=shuffle(HEROES.map((_,i)=>i)).slice(0,4).map((h,i)=>mkBot(i,h));hideOver();showPanel(false)}
 export function startSolo(){
+ try{$('gl').scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}
  G.mode='solo';clearItems();startHints();G.me=mk({key:'me',name:myName(),hero:G.myH,slot:0});respawn(G.me);G.ents=[G.me];
  const hs=shuffle(HEROES.map((_,i)=>i).filter(h=>h!==G.myH));
  for(let i=0;i<Math.max(1,+$('nb').value);i++)G.ents.push(mkBot(i+1,hs[i]));

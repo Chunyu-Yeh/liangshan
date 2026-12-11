@@ -1,0 +1,45 @@
+# 打包 Windows 桌面版（安裝檔 + 免安裝版），並發佈到 GitHub Releases
+# 觸發方式：到 Actions →「打包桌面版」→ Run workflow，或推送 v 開頭的標籤（例如 v2.1.0）
+name: 打包桌面版
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: npm run desktop:prep
+      - name: 打包
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run dist:win
+      - name: 讀版本號
+        id: ver
+        shell: bash
+        run: echo "v=$(node -p "require('./desktop/package.json').version")" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiangshanBrawl-windows
+          path: desktop/release/*.exe
+      - name: 發佈到 Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v${{ steps.ver.outputs.v }}
+          name: 梁山大亂鬥 桌面版 v${{ steps.ver.outputs.v }}
+          body: |
+            Windows 桌面版。
+            - **LiangshanBrawl-Setup-${{ steps.ver.outputs.v }}.exe**：安裝版（會建立桌面捷徑）
+            - **LiangshanBrawl-Portable-${{ steps.ver.outputs.v }}.exe**：免安裝版，雙擊就能玩
+
+            第一次執行時 Windows 可能跳出「Windows 已保護您的電腦」，因為程式沒有付費的程式碼簽章；按「其他資訊」→「仍要執行」即可。
+          files: desktop/release/*.exe
+          overwrite_files: true
