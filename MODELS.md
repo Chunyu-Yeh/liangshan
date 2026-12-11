@@ -86,6 +86,20 @@ realistic sculpted statue style, painted resin figure look, realistic human prop
 - `yaw`：模型面向不對時要轉的角度（例如 `180`）
 - `height`：遊戲裡的身高，預設 `118`（遊戲本身還會再乘上每位好漢的體型）
 
+## 沒有綁骨的模型：用骨架轉移
+
+Meshy 的自動綁骨要付費，Mixamo 也常出錯，所以專案內建一個工具：把已經綁好骨的武松（`wusong`）的骨架和權重，轉移到身材相近的新模型上。
+
+```bash
+npm install
+# 參考模型（已綁骨、含 Mixamo 骨架）  新模型（未綁骨，GLB）  輸出
+npm run model:rig -- 武松原始檔.glb 新模型.glb 新模型_rigged.glb
+# 瘦身：移除動畫、貼圖縮成 1024、面數保留 35%
+npm run model:optimize -- 新模型_rigged.glb game/public/models/代號.glb 0.35
+```
+
+新模型要和參考模型一樣：T-pose 或 A-pose、臉朝 +Z、身高比例相近。FBX 可以先用 FBX2glTF 轉成 GLB。
+
 ## 檢查
 
 放好模型後推上 GitHub，網站自動建置完成後打開遊戲。選單頭像和遊戲裡都應該換成新模型。模型沒出現的話，按 `F12` 打開主控台，看有沒有「模型骨架缺少」或「模型載入失敗」的訊息。
