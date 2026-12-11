@@ -19,7 +19,7 @@
 
 ## 素材來源
 
-- 武松、林沖 3D 模型：使用 [Meshy](https://www.meshy.ai) 製作，授權 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- 武松、林沖、魯智深 3D 模型：使用 [Meshy](https://www.meshy.ai) 製作，授權 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ## 開發
 
